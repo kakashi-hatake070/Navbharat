@@ -69,22 +69,15 @@ export const MapComponent: React.FC<MapComponentProps> = ({
   const [locating, setLocating] = useState(false);
   const [selectedAddressLabel, setSelectedAddressLabel] = useState<string | null>(null);
 
-  const buildTileStyle = (dark: boolean): maplibregl.StyleSpecification => ({
+  const buildTileStyle = (_dark: boolean): maplibregl.StyleSpecification => ({
     version: 8,
     sources: {
       basemap: {
         type: 'raster',
-        tiles: dark
-          ? [
-              'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
-              'https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
-              'https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png'
-            ]
-          : ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+        tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
         tileSize: 256,
-        attribution: dark
-          ? '&copy; OpenStreetMap &copy; CARTO'
-          : '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors'
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors'
       }
     },
     layers: [

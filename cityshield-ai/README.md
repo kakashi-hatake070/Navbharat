@@ -1,134 +1,138 @@
-# CityShield AI — Smart City Intelligence & Urban Safety Platform
+# CityShield AI — Setup & Run Guide
 
-> **Tagline**: *"Your City. Your Safety. Your Intelligence."*  
-> **Platform Classification**: Advanced Full-Stack AI/ML Smart City Intelligence & Urban Safety Platform (Indian Municipal Focus)
+**Your City. Your Safety. Your Intelligence.**
 
----
+This is the application folder. If you cloned the Navbharat repo, `cd` into `cityshield-ai` before running anything below.
 
-## 🏛️ Executive Summary
-
-**CityShield AI** is a production-grade, AI-powered civic intelligence and urban safety platform designed specifically for the real-world infrastructure challenges of Indian cities (waterlogging, dangerous potholes, garbage accumulation, dark streets, and monsoonal flood risks).
-
-The platform bridges ordinary citizens, daily commuters, and municipal authorities through:
-- **Privacy-First Anonymous Citizen Identities**: Unique generated pseudonyms (`CityGuardian_4821`, `UrbanWatcher_2048`, `RoadObserver_9021`), EXIF metadata scrubbing, and coordinate fuzzing (±65m) on public layers.
-- **Interactive GIS Map with Hazard Scoring**: MapLibre GL JS engine with color-coded markers (Blue = Normal, Orange = Moderate Risk, Red = High Risk, Green = Verified Resolved, Grey = Unverified), GeoJSON flood polygons, and clustering.
-- **Hazard-Aware Safe Route Planner**: Custom cost penalty engine that evaluates candidate paths against active waterlogging depth and craters within 120m corridors, suggesting lower-risk alternatives.
-- **Python FastAPI AI Microservice**: 5 dedicated AI modules (Multi-class Issue Classifier, YOLO Hazard Detector, Spatial-Temporal-Perceptual Duplicate Matcher, Severity/Water Depth Estimator, and Area Risk Engine).
-- **Government Administration Command Center**: Role-based access control for Super Admins, Municipal Officers, and Department Engineers with SLA tracking, ward metrics, and mandatory photo resolution proof.
+> New to the project? Read the [main README](../README.md) first — it explains what the platform does. This file is only about installing and running it.
 
 ---
 
-## 🛠️ Technology Stack
+## 1. What you need installed
 
-| Layer | Technologies |
-| :--- | :--- |
-| **Frontend** | React 18, TypeScript, Vite, Tailwind CSS, MapLibre GL JS, Lucide React, React Router v6, Socket.IO Client |
-| **Backend API Gateway** | Node.js, Express.js, Socket.IO, JWT Authentication, Multer (EXIF Sanitized), Helmet, CORS |
-| **Database & GIS** | MongoDB with Mongoose ODM, GeoJSON Point & Polygon models, 2dsphere Geospatial Indexing (with auto-managed `mongodb-memory-server` fallback) |
-| **AI/ML Microservice** | Python 3.9+, FastAPI, Uvicorn, Pillow, NumPy, PyTorch / Vision Heuristics, ImageHash |
-| **Mapping & Routing** | MapLibre GL, Carto Positron vector tiles, OpenStreetMap, OSRM routing engine |
+| Tool | Version | Check |
+| :--- | :--- | :--- |
+| Node.js | 18+ (20 recommended) | `node -v` |
+| npm | comes with Node | `npm -v` |
+| Python | 3.9+ | `python3 --version` |
+| MongoDB | optional | — |
+
+MongoDB is **optional**. If it is not installed or not running, the backend automatically starts an in-memory database so the demo still works.
 
 ---
 
-## 🚀 Quick Start Guide
-
-### 1. Prerequisites
-- Node.js v18+ (tested on Node.js v20 / v26)
-- Python 3.9+ with pip and venv
-
-### 2. Installation
+## 2. Install
 
 ```bash
-# Clone repository
-cd cityshield-ai
+# from the repo root
+cd Navbharat/cityshield-ai
 
-# Install root, backend, and frontend dependencies
+# Node dependencies for root, backend and frontend
 npm run install:all
 
-# Set up Python AI microservice virtual environment
+# Python environment for the AI service
 cd ai-service
 python3 -m venv venv
-./venv/bin/pip install -r requirements.txt
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements.txt
 cd ..
+
+# environment file
+cp .env.example .env
 ```
 
-### 3. Running All Services
+---
 
-#### Option A: Run Services Concurrently
+## 3. Run — three terminals
 
 ```bash
-# Terminal 1: AI Microservice (Port 8000)
-npm run dev:ai
+# Terminal 1
+npm run dev:ai          # AI service   → http://localhost:8000
 
-# Terminal 2: Backend REST & Socket.IO (Port 5001)
-npm run dev:backend
+# Terminal 2
+npm run dev:backend     # API          → http://localhost:5001
 
-# Terminal 3: Frontend Client (Port 5173)
-npm run dev:frontend
+# Terminal 3
+npm run dev:frontend    # Web app      → http://localhost:5173
 ```
 
-#### Option B: Automated Verification Suite
+Open **http://localhost:5173**.
 
-To verify all 15 core modules, run:
+Verify the services:
+- Backend health → `http://localhost:5001/api/health`
+- AI service docs → `http://localhost:8000/docs`
+
+Optional demo data: `cd backend && npm run seed`
+
+Full end-to-end check: `node verify_system.js`
+
+---
+
+## 4. Fix the port mismatch first
+
+`.env.example` ships with `VITE_API_URL=http://localhost:5000/api`, but the backend listens on **5001**. If the app loads but every request fails, put this in `cityshield-ai/.env` and restart the frontend:
+
+```
+VITE_API_URL=http://localhost:5001/api
+VITE_SOCKET_URL=http://localhost:5001
+```
+
+---
+
+## 5. Environment variables
+
+| Variable | Default | Notes |
+| :--- | :--- | :--- |
+| `VITE_API_URL` | `http://localhost:5000/api` | change to port 5001 locally |
+| `VITE_AI_SERVICE_URL` | `http://localhost:8000` | Python service |
+| `VITE_SOCKET_URL` | `http://localhost:5000` | change to 5001 locally |
+| `VITE_MAPLIBRE_STYLE` | Carto Positron | needs internet |
+| `VITE_OSRM_URL` | OSRM public server | routing |
+| `PORT` | `5001` | backend port |
+| `MONGODB_URI` | local Mongo | leave unset for in-memory fallback |
+| `JWT_SECRET` | placeholder | **must change in production** |
+| `JWT_REFRESH_SECRET` | placeholder | **must change in production** |
+| `CORS_ORIGIN` | `http://localhost:5173` | your frontend origin |
+| `CLOUDINARY_*` | empty | optional media storage |
+| `OPENWEATHER_API_KEY` | empty | optional weather |
+
+---
+
+## 6. Build for production
+
 ```bash
-node verify_system.js
+cd frontend
+npm run build     # → frontend/dist
+npm run preview   # test the build locally
 ```
 
----
-
-## 🔐 Seed Accounts & Test Credentials
-
-The database auto-seeds a rich dataset for Bengaluru (Silk Board, Koramangala, Indiranagar, MG Road).
-
-### Government Officers
-| Role | Email | Password | Jurisdiction |
-| :--- | :--- | :--- | :--- |
-| **Super Admin** | `admin@cityshield.gov.in` | `Admin@1234` | Greater Bengaluru Municipal Corporation |
-| **Municipal Officer** | `officer@cityshield.gov.in` | `Admin@1234` | Central Zone Wards 100-115 |
-| **Roads Officer** | `roads.officer@cityshield.gov.in` | `Admin@1234` | Roads & Major Infrastructure |
-
-### Demo Citizens
-| Anonymous ID | Password | Points | Badges |
-| :--- | :--- | :--- | :--- |
-| `CityGuardian_4821` | `Citizen@123` | 85 pts | Flood Watcher, Top Verifier |
-| `UrbanWatcher_2048` | `Citizen@123` | 120 pts | Road Sentinel, Community Hero |
-| `RoadObserver_9021` | `Citizen@123` | 40 pts | Civic Explorer |
+Deploy `frontend/dist` to any static host. Backend and AI service deploy as separate Node / Python services with the environment variables set on the host.
 
 ---
 
-## 🗺️ Application Routes
+## 7. Troubleshooting
 
-### Public Pages
-- `/` — Modern Smart City Landing Page
-- `/live-map` — Interactive GIS Map with filters & detail drawer
-- `/safe-routes` — AI Hazard-Avoidance Route Planner
-- `/report` — Citizen Issue Submission with AI preview review
-- `/explore` — Sector Location Intelligence & Emergency Facilities
-- `/about` — Architecture & Mission Overview
-- `/how-it-works` — 5-Step Operational Lifecycle
-- `/login` — Citizen Anonymous Login
-- `/register` — 1-Click Anonymous Identity Generator
-
-### Citizen Protected Pages
-- `/citizen/dashboard` — Points, Badges, and My Reports
-- `/citizen/reports` — Historical Report Timeline
-- `/citizen/notifications` — Real-Time Hazard Alerts
-- `/citizen/profile` — Privacy Shields & Commute Settings
-
-### Government Protected Pages
-- `/government/login` — Official Portal Login
-- `/government/dashboard` — City-wide KPI Dashboard & Department SLAs
-- `/government/reports` — Complaint Assignment & Work Order Queue
-- `/government/map` — Municipal GIS Command Center
-- `/government/departments` — Department SLA Directory
-- `/government/wards` — Ward Directory & Risk Indices
-- `/government/analytics` — Infrastructure Failure Analytics
-- `/government/audit-logs` — Administrative Audit Trail
+| Problem | What to do |
+| :--- | :--- |
+| "connection refused" in the browser | backend not running, or wrong `VITE_API_URL` port |
+| Mongo errors in the backend log | usually self-heals; otherwise check `MONGODB_URI` |
+| `ModuleNotFoundError: fastapi` | venv not activated |
+| Blank map | MapLibre needs internet for map tiles |
+| `EADDRINUSE` | change `PORT` in `.env` |
+| AI service returns 422 | the request body must match the models in `ai-service/main.py` |
 
 ---
 
-## 🛡️ Privacy & Legal Disclaimer
+## 8. Folder map
 
-- **Independent Platform**: CityShield AI is an independent civic technology initiative, not an official government agency. Verified reports are shared with relevant municipal corporations.
-- **Privacy Assurance**: No citizen names, phone numbers, or private emails are published. EXIF camera data is stripped immediately upon upload, and public map pins are fuzzed by ±65m to protect residential locations.
-- **Road Safety Notice**: CityShield AI calculates route safety indices using real-time community reports, AI damage scans, and weather hazard models. Road conditions can change rapidly during heavy monsoon showers. Proceed with caution and obey municipal safety barricades.
+```
+cityshield-ai/
+├── backend/       Express API · models · controllers · routes · seeds · uploads
+├── frontend/      React + Vite + Tailwind + MapLibre
+├── ai-service/    FastAPI · classification · detection · severity · risk_engine
+├── docs/          api_documentation.md
+├── verify_system.js
+└── .env.example
+```
+
+Maintainer: [Kunal Sharma](https://github.com/kakashi-hatake070)

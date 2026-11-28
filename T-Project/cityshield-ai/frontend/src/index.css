@@ -155,3 +155,8 @@
   color: #1E293B;
   background-color: transparent;
 }
+
+/* Dark mode styling for OpenStreetMap raster tiles (no API key required) */
+.dark .maplibregl-canvas {
+  filter: invert(92%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}
